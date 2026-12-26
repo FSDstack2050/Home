@@ -55,7 +55,7 @@ function ProjectReportView({ report, compact = false }: { report: ProjectReport;
     <section className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-semibold">{compact ? report.projectName : `${report.projectName} report`}</h2>
-        <Link href={`/projects/${report.projectId}`} className="text-sm text-[var(--accent)]">
+        <Link href={`/projects/${report.projectId}`} className="tap inline-flex items-center text-sm text-[var(--accent)]">
           Open board
         </Link>
       </div>

@@ -62,13 +62,13 @@ export default function ProjectPage() {
     <div className="grid gap-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <Link href="/" className="text-sm text-[var(--muted)]">
+          <Link href="/" className="tap inline-flex items-center text-sm text-[var(--muted)]">
             All projects
           </Link>
           <h1 className="text-2xl font-semibold">{board.project.name}</h1>
           <p className="text-sm text-[var(--muted)]">Your access: {board.project.role}</p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-2">
           {board.project.canEdit ? (
             <button type="button" className="tap rounded-xl bg-[var(--accent)] px-4 text-[var(--accent-ink)]" onClick={() => setEditing("new")}>
               Add task
@@ -86,7 +86,6 @@ export default function ProjectPage() {
       </div>
 
       <PriorityFilter value={priority} onChange={setPriority} />
-      <CommandBox projectId={board.project.id} onApplied={load} />
 
       <div className="flex gap-2 md:hidden">
         {board.columns.map((column) => (
@@ -138,7 +137,7 @@ export default function ProjectPage() {
                       </p>
                     </button>
                     {task.canEdit ? (
-                      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <div className="mt-2 flex flex-col gap-2 lg:flex-row">
                         <label className="sr-only" htmlFor={`move-${task.id}`}>
                           Move {task.title}
                         </label>
@@ -155,7 +154,7 @@ export default function ProjectPage() {
                         {board.project.canShare ? (
                           <button
                             type="button"
-                            className="tap rounded-xl border border-[var(--line)] px-3 text-sm"
+                            className="tap shrink-0 rounded-xl border border-[var(--line)] px-4 text-sm"
                             onClick={async () => {
                               const data = await api<{ grants: Grant[] }>(`/api/tasks/${task.id}/share`);
                               setTaskGrants(data.grants);
@@ -174,6 +173,13 @@ export default function ProjectPage() {
           );
         })}
       </div>
+
+      <CommandBox
+        projectId={board.project.id}
+        onApplied={async () => {
+          await load();
+        }}
+      />
 
       <section className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
         <h2 className="font-semibold">Milestones</h2>
@@ -247,6 +253,7 @@ export default function ProjectPage() {
           type="button"
           className="tap rounded-xl border border-[var(--line)] px-4 text-[var(--warn)]"
           onClick={async () => {
+            if (!window.confirm(`Delete ${board.project.name}? This removes its tasks and milestones.`)) return;
             await api(`/api/projects/${board.project.id}`, { method: "DELETE" });
             router.push("/");
           }}
@@ -267,6 +274,7 @@ export default function ProjectPage() {
             } else {
               await api(`/api/tasks/${editing.id}`, { method: "PATCH", body: JSON.stringify(input) });
             }
+            setColumnTab(input.columnSlug);
             await load();
           }}
           onDelete={
